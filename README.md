@@ -10,17 +10,16 @@ L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del 
 
 - Il feeder deve essere associato all'app **Tuya Smart** (o Smart Life).
 - In Home Assistant deve essere già configurata l'integrazione **Tuya** ufficiale con lo stesso account, e il feeder deve comparire lì.
-- **HACS** installato.
+- Home Assistant **2026.11 o successivo**, con il **Marketplace** (l'ex HACS integrato). Sulle versioni precedenti si usa HACS: *⋮ → Repository personalizzati*, tipo *Integrazione*.
 
 ## Installazione (passo passo)
 
-1. In Home Assistant apri **HACS**.
-2. In alto a destra tocca i **tre puntini ⋮** → **Repository personalizzati**.
-3. Nel campo *Repository* incolla `https://github.com/marcopiccinni/ha-mollycody-feeder`, come *Tipo* scegli **Integrazione** → **Aggiungi**. Poi chiudi la finestra.
-4. Cerca **Molly&Cody Smart Feeder** in HACS → aprilo → **Scarica** → **Scarica**.
-5. Vai in **Impostazioni → Sistema** → in alto a destra **⋮ → Riavvia Home Assistant** → **Riavvia**.
-6. Dopo il riavvio: **Impostazioni → Dispositivi e servizi → + Aggiungi integrazione** → cerca **Molly&Cody Smart Feeder**.
-7. Scegli il feeder dalla lista. Lascia **vuoto** il campo IP → **Invia**.
+1. In Home Assistant vai su **Impostazioni → Marketplace**.
+2. Nel campo per il link GitHub incolla `https://github.com/marcopiccinni/ha-mollycody-feeder` (oppure `marcopiccinni/ha-mollycody-feeder`) → **Aggiungi**. Se chiede di collegare GitHub, segui la procedura e riprova.
+3. Apri **Molly&Cody Smart Feeder** → **Scarica / Installa** e conferma.
+4. Vai in **Impostazioni → Sistema** → in alto a destra **⋮ → Riavvia Home Assistant** → **Riavvia**.
+5. Dopo il riavvio: **Impostazioni → Dispositivi e servizi → + Aggiungi integrazione** → cerca **Molly&Cody Smart Feeder**.
+6. Scegli il feeder dalla lista. Lascia **vuoto** il campo IP → **Invia**.
 
 ## Test da fare (versione 0.1)
 
