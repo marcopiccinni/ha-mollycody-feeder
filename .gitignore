@@ -8,3 +8,9 @@ __pycache__/
 tuya-*.json
 .env
 .ruff_cache/
+# never commit AI/planning files
+CLAUDE.md
+AGENTS.md
+.claude/
+*.plan.md
+plans/
