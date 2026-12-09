@@ -24,9 +24,11 @@ L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del 
 
 ## Test da fare (versione 0.1)
 
+L'app Tuya Smart mostra solo la telecamera: le funzioni del feeder sono nel pannello dell'app Molly&Cody. Il feeder però comunica comunque i suoi datapoint, quindi per il test si usa il **tasto fisico** del feeder.
+
 1. Aspetta **2 minuti** dopo l'installazione.
-2. Dall'app **Tuya Smart** eroga **1 porzione**. Aspetta 1 minuto.
-3. Dall'app **Tuya Smart** eroga **2 porzioni**. Aspetta 1 minuto.
+2. Premi **una volta** il tasto di erogazione manuale sul feeder (vedi manuale; di solito una pressione breve eroga 1 porzione). Aspetta 1 minuto.
+3. Premilo di nuovo **una volta**. Aspetta 1 minuto.
 4. In Home Assistant: **Impostazioni → Dispositivi e servizi → Molly&Cody Smart Feeder** → **⋮** accanto al feeder → **Scarica diagnostica**.
 5. Manda il file scaricato.
 
