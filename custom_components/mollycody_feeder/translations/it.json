@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Molly&Cody Smart Feeder",
+        "description": "Scegli il feeder tra i dispositivi dell'integrazione Tuya. L'indirizzo IP è facoltativo: lascialo vuoto per la ricerca automatica in rete locale.",
+        "data": {
+          "device_id": "Dispositivo",
+          "host": "Indirizzo IP del feeder (facoltativo)"
+        }
+      }
+    },
+    "abort": {
+      "no_tuya_devices": "Nessun dispositivo trovato: configura prima l'integrazione Tuya ufficiale con l'account dell'app Tuya Smart.",
+      "already_configured": "Questo feeder è già configurato."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "local_connection": {
+        "name": "Connessione locale"
+      }
+    },
+    "sensor": {
+      "local_dps": {
+        "name": "Datapoint locali"
+      },
+      "cloud_dps": {
+        "name": "Datapoint cloud"
+      },
+      "last_change": {
+        "name": "Ultima variazione datapoint"
+      }
+    }
+  },
+  "services": {
+    "set_local_dp": {
+      "name": "Imposta datapoint locale",
+      "description": "Scrive un valore su un datapoint del feeder via rete locale (per test).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Facoltativo se c'è un solo feeder."
+        },
+        "dp": {
+          "name": "Datapoint",
+          "description": "Numero del datapoint (1-255)."
+        },
+        "value": {
+          "name": "Valore",
+          "description": "Valore da scrivere (numero, true/false o testo)."
+        }
+      }
+    },
+    "send_cloud_command": {
+      "name": "Invia comando cloud",
+      "description": "Invia un comando al feeder tramite il cloud Tuya (per test); la risposta del cloud viene restituita.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Facoltativo se c'è un solo feeder."
+        },
+        "code": {
+          "name": "Codice",
+          "description": "Codice funzione Tuya, es. manual_feed."
+        },
+        "value": {
+          "name": "Valore",
+          "description": "Valore del comando."
+        }
+      }
+    }
+  }
+}

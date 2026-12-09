@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Molly&Cody Smart Feeder",
+        "description": "Pick the feeder among the Tuya integration devices. The IP address is optional: leave it empty for automatic LAN discovery.",
+        "data": {
+          "device_id": "Device",
+          "host": "Feeder IP address (optional)"
+        }
+      }
+    },
+    "abort": {
+      "no_tuya_devices": "No devices found: set up the official Tuya integration first.",
+      "already_configured": "This feeder is already configured."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "local_connection": {
+        "name": "Local connection"
+      }
+    },
+    "sensor": {
+      "local_dps": {
+        "name": "Local datapoints"
+      },
+      "cloud_dps": {
+        "name": "Cloud datapoints"
+      },
+      "last_change": {
+        "name": "Last datapoint change"
+      }
+    }
+  },
+  "services": {
+    "set_local_dp": {
+      "name": "Set local datapoint",
+      "description": "Write a value to a feeder datapoint over LAN (for testing).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Optional if there is a single feeder."
+        },
+        "dp": {
+          "name": "Datapoint",
+          "description": "Datapoint number (1-255)."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value to write (number, true/false or text)."
+        }
+      }
+    },
+    "send_cloud_command": {
+      "name": "Send cloud command",
+      "description": "Send a command through the Tuya cloud (for testing); the cloud response is returned.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Optional if there is a single feeder."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Tuya function code, e.g. manual_feed."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Command value."
+        }
+      }
+    }
+  }
+}
