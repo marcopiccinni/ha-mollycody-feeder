@@ -6,7 +6,7 @@ L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del 
 
 La telecamera resta nel dispositivo dell'integrazione Tuya: le due integrazioni lavorano insieme.
 
-> **Versione 0.2.1.** Alla prima prova reale (15/12/2026), dopo *Eroga* il feeder ha inviato il resoconto di un pasto da 1 porzione di origine remota: il comando (datapoint 201) viene accettato.
+> **Versione 1.0.** Erogazione da Home Assistant verificata sul feeder reale (15/12/2026): con *Eroga* esce la porzione richiesta e il feeder conferma il pasto.
 
 ## Requisiti
 
@@ -31,10 +31,10 @@ La telecamera resta nel dispositivo dell'integrazione Tuya: le due integrazioni 
 
 ### Senza Marketplace (Terminal)
 
-Con l'add-on *Terminal & SSH*, sostituendo `0.2.1` con la versione voluta:
+Con l'add-on *Terminal & SSH*, sostituendo `1.0.0` con la versione voluta:
 
 ```bash
-cd /config && mkdir -p custom_components && rm -rf custom_components/mollycody_feeder && wget -qO- https://github.com/marcopiccinni/ha-mollycody-feeder/archive/refs/tags/v0.2.1.tar.gz | tar xz && cp -r ha-mollycody-feeder-0.2.1/custom_components/mollycody_feeder custom_components/ && rm -rf ha-mollycody-feeder-0.2.1
+cd /config && mkdir -p custom_components && rm -rf custom_components/mollycody_feeder && wget -qO- https://github.com/marcopiccinni/ha-mollycody-feeder/archive/refs/tags/v1.0.0.tar.gz | tar xz && cp -r ha-mollycody-feeder-1.0.0/custom_components/mollycody_feeder custom_components/ && rm -rf ha-mollycody-feeder-1.0.0
 ```
 
 Poi riavvia Home Assistant.
