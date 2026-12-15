@@ -1,3 +1,19 @@
+feed:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: mollycody_feeder
+    portions:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 10
+          mode: box
+
 set_local_dp:
   fields:
     config_entry_id:

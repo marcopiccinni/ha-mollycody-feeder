@@ -67,7 +67,7 @@ async def test_setup_local_cloud_services_diagnostics(
     await _wait_for(lambda: hass.states.get(conn).state == "on")
     assert hass.states.get(conn).attributes["protocol_version"] == 3.4
     assert hass.states.get(conn).attributes["ip"] == "192.168.1.50"
-    assert hass.states.get(local).state == "2"
+    assert hass.states.get(local).state == "10"
 
     # Cloud: raw dpId report that the official integration would drop.
     fake_tuya.mq.emit(

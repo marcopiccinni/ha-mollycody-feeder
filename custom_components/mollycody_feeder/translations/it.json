@@ -30,6 +30,42 @@
       },
       "last_change": {
         "name": "Ultima variazione datapoint"
+      },
+      "last_meal_portions": {
+        "name": "Porzioni ultimo pasto"
+      },
+      "last_meal_source": {
+        "name": "Origine ultimo pasto",
+        "state": {
+          "schedule": "Programmato",
+          "button": "Tasto sul feeder",
+          "other": "Altro"
+        }
+      },
+      "last_feed": {
+        "name": "Ultima erogazione"
+      }
+    },
+    "button": {
+      "feed": {
+        "name": "Eroga"
+      }
+    },
+    "number": {
+      "portions": {
+        "name": "Porzioni"
+      }
+    },
+    "event": {
+      "feed_event": {
+        "name": "Pasto erogato",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fed": "Erogato"
+            }
+          }
+        }
       }
     }
   },
@@ -67,6 +103,20 @@
         "value": {
           "name": "Valore",
           "description": "Valore del comando."
+        }
+      }
+    },
+    "feed": {
+      "name": "Eroga cibo",
+      "description": "Fa uscire il cibo. Senza 'porzioni' usa il valore dell'entità Porzioni.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Facoltativo se c'è un solo feeder."
+        },
+        "portions": {
+          "name": "Porzioni",
+          "description": "Numero di porzioni (1-10)."
         }
       }
     }

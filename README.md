@@ -2,50 +2,113 @@
 
 Integrazione custom per il **M&C Smart Feeder 6L Camera** (Molly&Cody), un feeder Tuya con telecamera.
 
-L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del feeder, ma non le funzioni da feeder (erogazione, porzioni, livello cibo). Questa integrazione si appoggia a quella ufficiale, senza account o chiavi in più, e aggiunge quello che manca.
+L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del feeder. Questa integrazione si appoggia a quella ufficiale, senza account o chiavi in più, e aggiunge le funzioni da feeder: **eroga**, **porzioni**, **ultimo pasto** e un **evento** per le automazioni. Comunica con il feeder **in rete locale**, quindi funziona anche senza internet.
 
-> **Versione 0.1 = versione "esploratrice".** Non ha ancora il pulsante *Eroga*. Serve a scoprire quali datapoint usa il feeder per l'erogazione. La versione 1.0 aggiungerà il pulsante *Eroga*, il numero di porzioni e un'azione `mollycody_feeder.feed` da usare **nelle automazioni**.
+La telecamera resta nel dispositivo dell'integrazione Tuya: le due integrazioni lavorano insieme.
+
+> **Versione 0.2 (beta).** Il comando *Eroga* scrive il datapoint 201 del feeder. È stato ricavato dai dati del dispositivo, ma va ancora confermato con una prova reale (vedi sotto).
 
 ## Requisiti
 
 - Il feeder deve essere associato all'app **Tuya Smart** (o Smart Life).
 - In Home Assistant deve essere già configurata l'integrazione **Tuya** ufficiale con lo stesso account, e il feeder deve comparire lì.
-- Home Assistant **2026.11 o successivo**, con il **Marketplace** (l'ex HACS integrato). Sulle versioni precedenti si usa HACS: *⋮ → Repository personalizzati*, tipo *Integrazione*.
+- Feeder e Home Assistant sulla **stessa rete di casa**.
 
-## Installazione (passo passo)
+## Installazione
 
-1. In Home Assistant vai su **Impostazioni → Marketplace**.
-2. Nel campo per il link GitHub incolla `https://github.com/marcopiccinni/ha-mollycody-feeder` (oppure `marcopiccinni/ha-mollycody-feeder`) → **Aggiungi**. Se chiede di collegare GitHub, segui la procedura e riprova.
-3. Apri **Molly&Cody Smart Feeder** → **Scarica / Installa** e conferma.
-4. Vai in **Impostazioni → Sistema** → in alto a destra **⋮ → Riavvia Home Assistant** → **Riavvia**.
-5. Dopo il riavvio: **Impostazioni → Dispositivi e servizi → + Aggiungi integrazione** → cerca **Molly&Cody Smart Feeder**.
-6. Scegli il feeder dalla lista. Lascia **vuoto** il campo IP → **Invia**.
+### Con il Marketplace (HA 2026.11+)
 
-## Test da fare (versione 0.1)
+1. **Impostazioni → Marketplace**, poi incolla `https://github.com/marcopiccinni/ha-mollycody-feeder` e tocca **Aggiungi**.
+2. Apri **Molly&Cody Smart Feeder** e tocca **Scarica / Installa**.
+3. **Impostazioni → Sistema → ⋮ → Riavvia Home Assistant**.
+4. **Impostazioni → Dispositivi e servizi → + Aggiungi integrazione**, cerca **Molly&Cody Smart Feeder**, scegli il feeder e lascia vuoto il campo IP.
 
-L'app Tuya Smart mostra solo la telecamera: le funzioni del feeder sono nel pannello dell'app Molly&Cody. Il feeder però comunica comunque i suoi datapoint, quindi per il test si usa il **tasto fisico** del feeder.
+### Senza Marketplace (Samba)
 
-1. Aspetta **2 minuti** dopo l'installazione.
-2. Premi **una volta** il tasto di erogazione manuale sul feeder (vedi manuale; di solito una pressione breve eroga 1 porzione). Aspetta 1 minuto.
-3. Premilo di nuovo **una volta**. Aspetta 1 minuto.
-4. In Home Assistant: **Impostazioni → Dispositivi e servizi → Molly&Cody Smart Feeder** → **⋮** accanto al feeder → **Scarica diagnostica**.
-5. Manda il file scaricato.
+1. Scarica **Source code (zip)** dall'[ultima release](https://github.com/marcopiccinni/ha-mollycody-feeder/releases/latest) ed estrailo.
+2. Copia la cartella `custom_components/mollycody_feeder` in `\\homeassistant.local\config\custom_components\` (crea `custom_components` se non c'è). Se c'è già una versione precedente, **sostituiscila**.
+3. Riavvia Home Assistant. Se è la prima installazione, aggiungi l'integrazione come al punto 4 sopra.
 
-L'integrazione crea un dispositivo con lo stesso nome del feeder, collegato a quello Tuya, con questi sensori diagnostici:
+### Senza Marketplace (Terminal)
 
-| Entità | Cosa indica |
+Con l'add-on *Terminal & SSH*, sostituendo `0.2.0` con la versione voluta:
+
+```bash
+cd /config && mkdir -p custom_components && rm -rf custom_components/mollycody_feeder && wget -qO- https://github.com/marcopiccinni/ha-mollycody-feeder/archive/refs/tags/v0.2.0.tar.gz | tar xz && cp -r ha-mollycody-feeder-0.2.0/custom_components/mollycody_feeder custom_components/ && rm -rf ha-mollycody-feeder-0.2.0
+```
+
+Poi riavvia Home Assistant.
+
+## Entità
+
+| Entità | Cosa fa |
 |---|---|
-| Connessione locale | `Connesso` se il feeder risponde in rete locale (senza cloud) |
-| Datapoint locali | quanti datapoint si leggono in rete locale (i valori sono negli attributi) |
-| Datapoint cloud | datapoint grezzi ricevuti dal cloud Tuya |
-| Ultima variazione datapoint | ultimo datapoint cambiato, per esempio `cloud dp 3: 0 -> 1` |
+| **Eroga** (pulsante) | fa uscire il cibo, nella quantità impostata in *Porzioni* |
+| **Porzioni** (numero) | porzioni usate dal pulsante *Eroga* (1–10) |
+| **Pasto erogato** (evento) | scatta a ogni erogazione: programmata, dal tasto sul feeder o da HA. Attributi: `portions`, `source` |
+| **Porzioni ultimo pasto** | porzioni dell'ultima erogazione |
+| **Origine ultimo pasto** | *Programmato* / *Tasto sul feeder* / *Altro* |
+| **Ultima erogazione** | data e ora dell'ultima erogazione vista da HA |
+| Diagnostica | connessione locale, datapoint grezzi, ultima variazione |
 
-## Azioni (anche per automazioni)
+## Automazioni
+
+Azione **`mollycody_feeder.feed`**, con il parametro facoltativo `portions`.
+
+Pasto alle 8:00 con 2 porzioni:
+
+```yaml
+automation:
+  - alias: "Colazione cane"
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+    actions:
+      - action: mollycody_feeder.feed
+        data:
+          portions: 2
+```
+
+Notifica quando il feeder eroga:
+
+```yaml
+automation:
+  - alias: "Avviso pasto erogato"
+    triggers:
+      - trigger: state
+        entity_id: event.m_c_smart_feeder_6l_camera_pasto_erogato
+    actions:
+      - action: notify.notify
+        data:
+          message: >
+            Erogate {{ trigger.to_state.attributes.portions }} porzioni
+            ({{ trigger.to_state.attributes.source }})
+```
+
+L'`entity_id` esatto dell'evento si vede nella pagina del dispositivo.
+
+La programmazione dei pasti impostata con l'app Molly&Cody resta salvata nel feeder e continua a funzionare. Se usi le automazioni di HA per i pasti, evita di avere anche gli stessi orari nella programmazione del feeder, altrimenti il cibo esce due volte.
+
+## Prima prova della v0.2
+
+1. Nella pagina del dispositivo imposta **Porzioni = 1** e premi **Eroga**.
+2. Controlla che esca **1 porzione** e che *Origine ultimo pasto* e *Pasto erogato* si aggiornino.
+3. Se non succede nulla, scarica la diagnostica (**⋮ → Scarica diagnostica**) e mandala.
+
+## Azioni di test
 
 - `mollycody_feeder.set_local_dp`: scrive un datapoint in rete locale (`dp`, `value`).
 - `mollycody_feeder.send_cloud_command`: invia un comando tramite il cloud Tuya (`code`, `value`) e restituisce la risposta.
 
-In 0.1 servono solo per i test. Dalla 1.0 ci sarà `mollycody_feeder.feed` con `portions`.
+## Datapoint noti
+
+| DP | Significato |
+|---|---|
+| 101–134 | impostazioni della telecamera (gestite dall'integrazione Tuya) |
+| 201 | porzioni dell'ultima erogazione / comando di erogazione |
+| 202 | porzioni massime (10) |
+| 206 | resoconto pasto `0xSSPPRR`: SS = origine (0 programmato, 3 tasto), PP = porzioni, RR = esito |
+| 207 | programmazione pasti (codificata, solo lettura) |
 
 ## Privacy
 

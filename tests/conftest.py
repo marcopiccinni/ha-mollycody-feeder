@@ -14,6 +14,20 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 DEVICE_ID = "bf_test_feeder_0001"
 LOCAL_KEY = "0123456789abcdef"
 
+# Real status of the M&C Smart Feeder 6L Camera (from v0.1 diagnostics).
+REAL_DPS = {
+    "101": True,
+    "103": False,
+    "104": True,
+    "106": "1",
+    "108": "0",
+    "134": False,
+    "201": 2,
+    "202": 10,
+    "206": 512,
+    "207": "7f07000210000007f19000210000007f1300010000000",
+}
+
 
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
@@ -72,6 +86,7 @@ class FakeTinyTuyaDevice:
     """Fake tinytuya.Device that answers a status and then times out."""
 
     instances: list[FakeTinyTuyaDevice] = []
+    pushes: list[dict] = []
 
     def __init__(self, dev_id, address=None, local_key="", version=3.1, persist=False, **_):
         self.dev_id = dev_id
@@ -86,12 +101,14 @@ class FakeTinyTuyaDevice:
     def status(self, nowait=False):
         if self.version == 3.5:
             return {"Error": "Check device key or version", "Err": "914"}
-        return {"dps": {"1": True, "3": 0}}
+        return {"dps": dict(REAL_DPS)}
 
     def receive(self):
         import time
 
         time.sleep(0.05)
+        if FakeTinyTuyaDevice.pushes:
+            return {"dps": FakeTinyTuyaDevice.pushes.pop(0)}
         return None
 
     def heartbeat(self, nowait=True):
@@ -108,6 +125,7 @@ class FakeTinyTuyaDevice:
 def fake_tinytuya():
     """Patch tinytuya discovery and device."""
     FakeTinyTuyaDevice.instances = []
+    FakeTinyTuyaDevice.pushes = []
     with (
         patch("tinytuya.find_device", return_value={"ip": "192.168.1.50", "version": None}),
         patch("tinytuya.Device", FakeTinyTuyaDevice),

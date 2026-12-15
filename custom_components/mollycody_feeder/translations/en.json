@@ -30,6 +30,42 @@
       },
       "last_change": {
         "name": "Last datapoint change"
+      },
+      "last_meal_portions": {
+        "name": "Last meal portions"
+      },
+      "last_meal_source": {
+        "name": "Last meal source",
+        "state": {
+          "schedule": "Schedule",
+          "button": "Feeder button",
+          "other": "Other"
+        }
+      },
+      "last_feed": {
+        "name": "Last feed"
+      }
+    },
+    "button": {
+      "feed": {
+        "name": "Feed"
+      }
+    },
+    "number": {
+      "portions": {
+        "name": "Portions"
+      }
+    },
+    "event": {
+      "feed_event": {
+        "name": "Meal dispensed",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fed": "Dispensed"
+            }
+          }
+        }
       }
     }
   },
@@ -67,6 +103,20 @@
         "value": {
           "name": "Value",
           "description": "Command value."
+        }
+      }
+    },
+    "feed": {
+      "name": "Feed",
+      "description": "Dispense food. Without 'portions' the Portions entity value is used.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Feeder",
+          "description": "Optional if there is a single feeder."
+        },
+        "portions": {
+          "name": "Portions",
+          "description": "Number of portions (1-10)."
         }
       }
     }

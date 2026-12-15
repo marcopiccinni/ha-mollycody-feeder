@@ -21,9 +21,11 @@ FULL_STATUS_INTERVAL = 300  # seconds
 RECONNECT_DELAY = 30  # seconds
 REDISCOVER_DELAY = 120  # seconds
 
+SERVICE_FEED = "feed"
 SERVICE_SET_LOCAL_DP = "set_local_dp"
 SERVICE_SEND_CLOUD_COMMAND = "send_cloud_command"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DP = "dp"
 ATTR_CODE = "code"
 ATTR_VALUE = "value"
+ATTR_PORTIONS = "portions"
