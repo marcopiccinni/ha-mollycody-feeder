@@ -35,6 +35,6 @@ class FeedButton(FeederEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         try:
-            self._feeder.feed(self._feeder.portions_setting)
+            await self._feeder.async_feed(self._feeder.portions_setting)
         except RuntimeError as err:
             raise HomeAssistantError(str(err)) from err
