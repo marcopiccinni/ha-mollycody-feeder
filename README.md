@@ -97,7 +97,9 @@ La programmazione dei pasti impostata con l'app Molly&Cody resta salvata nel fee
 
 - **Video:** usa l'entità camera dell'integrazione **Tuya** ufficiale (stream dal cloud, qualche secondo di ritardo). Il feeder non offre uno stream video locale standard.
 - **Audio bidirezionale (parlare all'animale):** non è supportato dall'integrazione Tuya di HA; usa l'app Tuya Smart.
-- **Foto all'erogazione:** il feeder invia un riferimento alla foto (datapoint 212). Dalla 0.2.1 la diagnostica ne conserva il valore completo per analizzarlo; il sensore foto arriverà in una versione successiva, se il formato lo permette.
+- **Foto all'erogazione:** il feeder scatta una foto e la carica cifrata sul cloud Tuya (riferimento nel datapoint 212). Non è scaricabile con l'integrazione Tuya di HA: foto e video si guardano nell'app Tuya Smart o nella camera dell'integrazione Tuya.
+
+Questa integrazione si occupa solo delle funzioni da feeder; tutto ciò che riguarda la telecamera resta all'integrazione Tuya.
 
 ## Azioni di test
 
@@ -113,7 +115,7 @@ La programmazione dei pasti impostata con l'app Molly&Cody resta salvata nel fee
 | 202 | porzioni massime (10) |
 | 206 | resoconto pasto `0xSSPPRR`: SS = origine (0 programmato, 3 tasto), PP = porzioni, RR = esito |
 | 207 | programmazione pasti (codificata, solo lettura) |
-| 212 | riferimento alla foto scattata all'erogazione (codificato) |
+| 212 | riferimento alla foto scattata all'erogazione (gestita da Tuya) |
 
 ## Privacy
 
