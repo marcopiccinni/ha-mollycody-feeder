@@ -74,13 +74,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             raise ServiceValidationError("Nessun feeder Molly&Cody configurato/caricato")
         return entries[0]
 
-    async def feed(call: ServiceCall) -> None:
+    async def feed(call: ServiceCall) -> dict[str, Any]:
         runtime = _entry(call).runtime_data
         portions = call.data.get(ATTR_PORTIONS) or runtime.feeder.portions_setting
         try:
-            runtime.feeder.feed(portions)
+            sent = await runtime.feeder.async_feed(portions)
         except RuntimeError as err:
             raise ServiceValidationError(str(err)) from err
+        return {"portions": sent}
 
     hass.services.async_register(
         DOMAIN,
@@ -92,6 +93,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 vol.Optional(ATTR_PORTIONS): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
             }
         ),
+        supports_response=SupportsResponse.OPTIONAL,
     )
 
     async def set_local_dp(call: ServiceCall) -> None:

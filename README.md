@@ -6,7 +6,7 @@ L'integrazione Tuya ufficiale di Home Assistant vede solo la **telecamera** del 
 
 La telecamera resta nel dispositivo dell'integrazione Tuya: le due integrazioni lavorano insieme.
 
-> **Versione 0.2 (beta).** Il comando *Eroga* scrive il datapoint 201 del feeder. È stato ricavato dai dati del dispositivo, ma va ancora confermato con una prova reale (vedi sotto).
+> **Versione 0.2.1.** Alla prima prova reale (15/12/2026), dopo *Eroga* il feeder ha inviato il resoconto di un pasto da 1 porzione di origine remota: il comando (datapoint 201) viene accettato.
 
 ## Requisiti
 
@@ -31,10 +31,10 @@ La telecamera resta nel dispositivo dell'integrazione Tuya: le due integrazioni 
 
 ### Senza Marketplace (Terminal)
 
-Con l'add-on *Terminal & SSH*, sostituendo `0.2.0` con la versione voluta:
+Con l'add-on *Terminal & SSH*, sostituendo `0.2.1` con la versione voluta:
 
 ```bash
-cd /config && mkdir -p custom_components && rm -rf custom_components/mollycody_feeder && wget -qO- https://github.com/marcopiccinni/ha-mollycody-feeder/archive/refs/tags/v0.2.0.tar.gz | tar xz && cp -r ha-mollycody-feeder-0.2.0/custom_components/mollycody_feeder custom_components/ && rm -rf ha-mollycody-feeder-0.2.0
+cd /config && mkdir -p custom_components && rm -rf custom_components/mollycody_feeder && wget -qO- https://github.com/marcopiccinni/ha-mollycody-feeder/archive/refs/tags/v0.2.1.tar.gz | tar xz && cp -r ha-mollycody-feeder-0.2.1/custom_components/mollycody_feeder custom_components/ && rm -rf ha-mollycody-feeder-0.2.1
 ```
 
 Poi riavvia Home Assistant.
@@ -47,13 +47,17 @@ Poi riavvia Home Assistant.
 | **Porzioni** (numero) | porzioni usate dal pulsante *Eroga* (1–10) |
 | **Pasto erogato** (evento) | scatta a ogni erogazione: programmata, dal tasto sul feeder o da HA. Attributi: `portions`, `source` |
 | **Porzioni ultimo pasto** | porzioni dell'ultima erogazione |
-| **Origine ultimo pasto** | *Programmato* / *Tasto sul feeder* / *Altro* |
+| **Origine ultimo pasto** | *Programmato* / *Tasto sul feeder* / *Home Assistant* / *Comando remoto (app)* |
 | **Ultima erogazione** | data e ora dell'ultima erogazione vista da HA |
 | Diagnostica | connessione locale, datapoint grezzi, ultima variazione |
 
 ## Automazioni
 
-Azione **`mollycody_feeder.feed`**, con il parametro facoltativo `portions`.
+Azione **`mollycody_feeder.feed`**, con il parametro facoltativo `portions` (senza, usa il valore di *Porzioni*). Restituisce le porzioni inviate.
+
+- Se il feeder si sta riconnettendo, l'azione aspetta fino a **30 secondi** prima di dare errore.
+- Un comando che non riesce a partire entro **60 secondi** viene scartato: il feeder non eroga mai ore dopo, a sorpresa.
+- Funziona anche il pulsante: `button.press` sull'entità *Eroga*.
 
 Pasto alle 8:00 con 2 porzioni:
 
@@ -89,11 +93,11 @@ L'`entity_id` esatto dell'evento si vede nella pagina del dispositivo.
 
 La programmazione dei pasti impostata con l'app Molly&Cody resta salvata nel feeder e continua a funzionare. Se usi le automazioni di HA per i pasti, evita di avere anche gli stessi orari nella programmazione del feeder, altrimenti il cibo esce due volte.
 
-## Prima prova della v0.2
+## Telecamera, audio e foto
 
-1. Nella pagina del dispositivo imposta **Porzioni = 1** e premi **Eroga**.
-2. Controlla che esca **1 porzione** e che *Origine ultimo pasto* e *Pasto erogato* si aggiornino.
-3. Se non succede nulla, scarica la diagnostica (**⋮ → Scarica diagnostica**) e mandala.
+- **Video:** usa l'entità camera dell'integrazione **Tuya** ufficiale (stream dal cloud, qualche secondo di ritardo). Il feeder non offre uno stream video locale standard.
+- **Audio bidirezionale (parlare all'animale):** non è supportato dall'integrazione Tuya di HA; usa l'app Tuya Smart.
+- **Foto all'erogazione:** il feeder invia un riferimento alla foto (datapoint 212). Dalla 0.2.1 la diagnostica ne conserva il valore completo per analizzarlo; il sensore foto arriverà in una versione successiva, se il formato lo permette.
 
 ## Azioni di test
 
@@ -109,6 +113,7 @@ La programmazione dei pasti impostata con l'app Molly&Cody resta salvata nel fee
 | 202 | porzioni massime (10) |
 | 206 | resoconto pasto `0xSSPPRR`: SS = origine (0 programmato, 3 tasto), PP = porzioni, RR = esito |
 | 207 | programmazione pasti (codificata, solo lettura) |
+| 212 | riferimento alla foto scattata all'erogazione (codificato) |
 
 ## Privacy
 
