@@ -42,6 +42,8 @@ class FeederExplorer:
         self.name = name
         self._lock = threading.Lock()
         self._listeners: set[Callable[[], None]] = set()
+        # Called (from any thread) with every DP report, changed or not.
+        self.report_hooks: list[Callable[[str, dict[str, Any]], None]] = []
 
         self.local_dps: dict[str, Any] = {}
         self.cloud_dps: dict[str, Any] = {}
@@ -84,6 +86,9 @@ class FeederExplorer:
         """Merge new DP values from ``source`` ('local' or 'cloud')."""
         target = self.local_dps if source == "local" else self.cloud_dps
         now = datetime.now(UTC).isoformat(timespec="seconds")
+        normalized = {str(key): value for key, value in dps.items()}
+        for hook in list(self.report_hooks):
+            hook(source, normalized)
         changed = False
         with self._lock:
             for key, value in dps.items():

@@ -1,4 +1,4 @@
-"""Molly&Cody Smart Feeder (Tuya) - explorer integration (v0.1)."""
+"""Molly&Cody Smart Feeder (Tuya) - local feeder control for Home Assistant."""
 
 from __future__ import annotations
 
@@ -20,20 +20,29 @@ from .const import (
     ATTR_CODE,
     ATTR_CONFIG_ENTRY_ID,
     ATTR_DP,
+    ATTR_PORTIONS,
     ATTR_VALUE,
     CONF_DEVICE_ID,
     CONF_HOST,
     DOMAIN,
+    SERVICE_FEED,
     SERVICE_SEND_CLOUD_COMMAND,
     SERVICE_SET_LOCAL_DP,
 )
 from .explorer import FeederExplorer
+from .feeder import Feeder
 from .local import LocalWorker
 from .tuya_bridge import find_tuya_device
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.EVENT,
+    Platform.NUMBER,
+    Platform.SENSOR,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -42,6 +51,7 @@ class FeederRuntime:
     """Runtime objects of a config entry."""
 
     explorer: FeederExplorer
+    feeder: Feeder
     cloud: CloudTap
     local: LocalWorker | None
 
@@ -63,6 +73,26 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if not entries:
             raise ServiceValidationError("Nessun feeder Molly&Cody configurato/caricato")
         return entries[0]
+
+    async def feed(call: ServiceCall) -> None:
+        runtime = _entry(call).runtime_data
+        portions = call.data.get(ATTR_PORTIONS) or runtime.feeder.portions_setting
+        try:
+            runtime.feeder.feed(portions)
+        except RuntimeError as err:
+            raise ServiceValidationError(str(err)) from err
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_FEED,
+        feed,
+        schema=vol.Schema(
+            {
+                vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
+                vol.Optional(ATTR_PORTIONS): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
+            }
+        ),
+    )
 
     async def set_local_dp(call: ServiceCall) -> None:
         runtime = _entry(call).runtime_data
@@ -146,6 +176,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FeederConfigEntry) -> bo
         "manual_host": entry.data.get(CONF_HOST) or None,
     }
 
+    feeder = Feeder(hass, explorer)
     cloud = CloudTap(hass, explorer)
     cloud.start()
 
@@ -153,11 +184,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: FeederConfigEntry) -> bo
     local_key = getattr(device, "local_key", None)
     if local_key:
         local = LocalWorker(explorer, local_key, entry.data.get(CONF_HOST))
+        feeder.attach_local(local)
         local.start()
     else:
         explorer.local_error = "la local key non è fornita dall'integrazione Tuya"
 
-    entry.runtime_data = FeederRuntime(explorer=explorer, cloud=cloud, local=local)
+    entry.runtime_data = FeederRuntime(
+        explorer=explorer, feeder=feeder, cloud=cloud, local=local
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
