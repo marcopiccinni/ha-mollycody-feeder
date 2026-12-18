@@ -68,6 +68,11 @@
           }
         }
       }
+    },
+    "switch": {
+      "privacy": {
+        "name": "Privacy"
+      }
     }
   },
   "services": {
