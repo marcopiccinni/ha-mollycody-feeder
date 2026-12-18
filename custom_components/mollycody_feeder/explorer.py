@@ -68,10 +68,6 @@ class FeederExplorer:
         self.cloud_tap_active = False
         self.last_command: dict[str, Any] | None = None
         self.device_info: dict[str, Any] = {}
-        # Privacy mode: when True the camera stream must stay off (honoured by
-        # the camera source) and motion/LED are turned off on the device. This
-        # model has no hardware privacy DP, so it is a software privacy flag.
-        self.privacy_on = False
 
     # ------------------------------------------------------------------ listeners
     @callback
